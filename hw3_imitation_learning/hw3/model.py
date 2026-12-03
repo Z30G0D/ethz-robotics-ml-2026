@@ -42,7 +42,7 @@ class ObstaclePolicy(BasePolicy):
         state_dim: int,
         action_dim: int,
         chunk_size: int,
-        d_model: int = 64,
+        d_model: int = 128,
         depth: int = 2,
     ) -> None:
         super().__init__(state_dim, action_dim, chunk_size)
@@ -51,6 +51,8 @@ class ObstaclePolicy(BasePolicy):
         out_dim = chunk_size * action_dim
         self.net = nn.Sequential(
             nn.Linear(state_dim, d_model),
+            nn.ReLU(),
+            nn.Linear(d_model, d_model),
             nn.ReLU(),
             nn.Linear(d_model, d_model),
             nn.ReLU(),

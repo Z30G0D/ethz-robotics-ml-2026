@@ -28,9 +28,9 @@ from hw3.model import BasePolicy, build_policy
 from torch.utils.data import DataLoader, random_split
 
 # TODO: Choose your own hyperparameters!
-EPOCHS = 5
+EPOCHS = 200
 BATCH_SIZE = 8
-LR = 0.0001
+LR = 0.001
 VAL_SPLIT = 0.1
 
 
