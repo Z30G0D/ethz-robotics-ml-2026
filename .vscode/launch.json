@@ -80,6 +80,16 @@
             ]
         },
         {
+            "name": "Debug hw4 value iteration",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/hw4_reinforcement_learning/scripts/debug_value_iteration.py",
+            "python": "${workspaceFolder}/hw4_reinforcement_learning/.venv/bin/python",
+            "cwd": "${workspaceFolder}/hw4_reinforcement_learning",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
             "name": "Python Debugger: Current File",
             "type": "debugpy",
             "request": "launch",

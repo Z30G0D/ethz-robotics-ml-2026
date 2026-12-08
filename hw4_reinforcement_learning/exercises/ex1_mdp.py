@@ -190,7 +190,15 @@ class ValueIteration:
                     qsa = 0.0
                     
                     # TODO: compute all action-values Q(s, a)
-                    raise NotImplementedError("TODO: implement value iteration update")
+                    # raise NotImplementedError("TODO: implement value iteration update")
+                                            # P[state][action].append((prob, next_state, reward, done))
+                    # qsa = self.env.P[s_tag][a][0] * self.v[s_tag]
+                    for (prob, next_state, reward, done) in self.env.P[s][a]:
+                        future = 0.0 if done else next_state
+                        qsa +=  prob*(reward + self.gamma * self.v[future])
+                    qsa_list.append(qsa)
+                
+
 
                 new_v[s] = max(qsa_list)
                 max_diff = max(max_diff, abs(new_v[s] - self.v[s]))
@@ -198,7 +206,9 @@ class ValueIteration:
             self.v = new_v
             
             # TODO: stop when the value function has converged
-            raise NotImplementedError("TODO: add convergence check")
+            if max_diff <= self.theta:
+                break
+
 
         self.get_policy()
         return self.v, self.pi
