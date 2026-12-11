@@ -188,14 +188,9 @@ class ValueIteration:
                 qsa_list = []
                 for a in range(self.env.n_actions):
                     qsa = 0.0
-                    
-                    # TODO: compute all action-values Q(s, a)
-                    # raise NotImplementedError("TODO: implement value iteration update")
-                                            # P[state][action].append((prob, next_state, reward, done))
-                    # qsa = self.env.P[s_tag][a][0] * self.v[s_tag]
-                    for (prob, next_state, reward, done) in self.env.P[s][a]:
-                        future = 0.0 if done else next_state
-                        qsa +=  prob*(reward + self.gamma * self.v[future])
+                    for prob, next_state, reward, done in self.env.P[s][a]:
+                        future = 0.0 if done else self.v[next_state]
+                        qsa += prob * (reward + self.gamma * future)
                     qsa_list.append(qsa)
                 
 
@@ -229,8 +224,10 @@ class ValueIteration:
             qsa_list = []
             for a in range(self.env.n_actions):
                 qsa = 0.0
-                # TODO: compute qsa_list for all actions
-                raise NotImplementedError("TODO: compute q-values for greedy policy extraction")
+                for prob, next_state, reward, done in self.env.P[s][a]:
+                    future = 0.0 if done else self.v[next_state]
+                    qsa += prob * (reward + self.gamma * future)
+                qsa_list.append(qsa)
 
             max_q = max(qsa_list)
             num_best_actions = sum(np.isclose(qsa_list, max_q))
