@@ -275,8 +275,20 @@ Note: The options `--play` and `--record_video` cannot be used at the same time,
 
 ### Theoretical Questions
 1. Why is experience replay important in DQN?
+important for iid samples, each transition is used many times, sample efficient
+
+
+
+
 2. What is the role of the target network in DQN? How does it improve stability?
+The Target network is essentially more stable since it is updated only after several steps and not immediately.
+the TD target is computed from this copied network, so the number you are regressing toward stays fixed for many gradient steps. If the same network both predicted q_values and built q_targets, every update would move the target you are chasing.
+
 3. What is Double DQN, and how does it reduce overestimation bias compared to standard DQN? (See: [Deep Reinforcement Learning with Double Q-learning](https://arxiv.org/abs/1509.06461))
+
+
+The double DQN fixes the overestimation bias due to jensen's inequality. 
+Double DQN selects the action with the online network, argmax of q_net(next_states), and then reads the value of that chosen action from the target network. The network that won the max is not the network that supplies the number in the target, so an action that looks best only because of noise is scored again by the other network.
 
 ### Deliverables
 1. **Code:** Your implementation with completed TODOs in `exercises/ex2_dqn.py` and `exercises/ex2_dqn_config.py`.
