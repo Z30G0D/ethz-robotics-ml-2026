@@ -134,10 +134,28 @@ In this environment, actions may not always be executed as intended due to slipp
 
 ### Theoretical Questions
 1. What is the difference between policy iteration and value iteration in terms of their update procedures?
+A:
+Value iteration updates the state values directly. On every sweep, for each state, it replaces the value with the maximum over actions of the one-step backup: the immediate reward plus the discounted value of the next state. It does not keep a policy during these sweeps. Once the values stop changing, the greedy policy is read off from them once.
+
+Following its convergence, it creates the policy once in a greedy way and gives probabilities to the best actions taken for every state. The max reward is over the whole expected return.
+
+Policy iteration on the other hand, 
+works on evaluating and improving the policy
+evaluating is taking into account the policy probability of taking the action and summing into new Value function.
+
+The improvement takes the new value function and estimates the best action that should be taken, and updates the policy accordingly.
+
 2. What happens if the discount factor `gamma` is close to 0 or 1?
+A: 
+If `gamma` will be equal to 0 it means the iterations will completely ignore the next states and will only take into account maximizing the current state and it's reward, the agent will be very short sighted and greedy.
+
+if `gamma` will be equal to 1 the rewards won't diminish along the path, meanining that every mistake (either the beginning or the end) will be count the same , it weighs a current cliff the same as a future cliff.
+
+
 3. How does increasing the slip probability (`slip_chance`) affect the optimal policy? 
    - Compare the cases `slip_chance = 0.0`, `0.01`, and `0.2`.
    - Why does the agent tend to behave more conservatively as stochasticity increases?
+   A: Because the closer it is to the cliff the higher the chance it can slip, the higher the slip_chance the futher away from the cliff 
 
 ### Deliverables
 1. **Code:** Your code with filled in TODOs in `exercises/ex1_mdp.py`.
