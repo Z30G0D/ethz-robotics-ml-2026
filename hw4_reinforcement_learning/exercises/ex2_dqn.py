@@ -37,8 +37,7 @@ class ReplayBuffer:
             next_state (np.ndarray): next state
             done (bool): whether the episode terminates after this transition
         """
-        # TODO: Append the transition to the replay buffer.                  
-        raise NotImplementedError
+        self.buffer.append((state, action, reward, next_state, done))
 
     def sample(self, batch_size):
         """
@@ -107,8 +106,11 @@ class QNet(torch.nn.Module):
             torch.Tensor: Q-values for all actions, shape (batch_size, action_dim)
         """
         # TODO: Implement the forward pass of the network.         
-        # Use ReLU after the first linear layer.                   
-        raise NotImplementedError
+        # Use ReLU after the first linear layer.  
+        l1 = self.fc1(x)
+        l1_nl = F.relu(l1)
+        l2 = self.fc2(l1_nl)
+        return l2
 
 
 class DQN:
@@ -169,7 +171,17 @@ class DQN:
         # - For exploitation, convert the state to a torch tensor
         #   of shape (1, state_dim), move it to `self.device`,
         #   and choose the action with the largest Q-value.
-        raise NotImplementedError
+        explore = np.random.random()
+        if explore < self.epsilon:
+            choice = random.randint(0,1)
+
+
+        else:
+            state_tensor = torch.as_tensor(state, dtype=torch.float32, device=self.device).unsqueeze(0)
+            actions = self.q_net(state_tensor)
+            choice = int(actions.argmax())
+        return choice
+
 
     def predict_action(self, state):
         """
@@ -224,7 +236,8 @@ class DQN:
             # Hint:
             # - Use the target network for next-state values.
             # - DQN target: r + gamma * max_a' Q_target(s', a') * (1 - done)
-            raise NotImplementedError
+            next_q = self.target_q_net(next_states)
+            q_targets = rewards + self.gamma * torch.max(next_q, 1)[0].unsqueeze(1) * (1-dones)
 
         # Compute DQN loss
         dqn_loss = torch.mean(F.mse_loss(q_values, q_targets))

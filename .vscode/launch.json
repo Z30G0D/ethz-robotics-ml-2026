@@ -90,6 +90,30 @@
             "justMyCode": true
         },
         {
+            "name": "Debug hw4 train DQN",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/hw4_reinforcement_learning/scripts/train_dqn.py",
+            "python": "${workspaceFolder}/hw4_reinforcement_learning/.venv/bin/python",
+            "cwd": "${workspaceFolder}/hw4_reinforcement_learning",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "Debug hw4 eval DQN",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/hw4_reinforcement_learning/scripts/eval_dqn.py",
+            "python": "${workspaceFolder}/hw4_reinforcement_learning/.venv/bin/python",
+            "cwd": "${workspaceFolder}/hw4_reinforcement_learning",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "args": [
+                "--num_eval_episodes",
+                "3"
+            ]
+        },
+        {
             "name": "Debug hw4 value iteration",
             "type": "debugpy",
             "request": "launch",
