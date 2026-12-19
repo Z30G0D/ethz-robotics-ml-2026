@@ -1,8 +1,7 @@
 # Homework 4: Reinforcement Learning
 
 - **Due Date: 16.04.26 23:59 CET**  
-- **Needs to be solved individually. Plagiarism checks will be performed.**   
-
+- **Needs to be solved individually. Plagiarism checks will be performed.**
 
 ### Installation
 
@@ -13,6 +12,7 @@ Use one clean virtual environment for all exercises. The setup was tested on Lin
 From the repository root:
 
 **Linux / macOS**
+
 ```bash
 cd hw4_reinforcement_learning
 python3.12 -m venv .venv
@@ -20,6 +20,7 @@ source .venv/bin/activate
 ```
 
 **Windows (PowerShell)**
+
 ```powershell
 cd hw4_reinforcement_learning
 python -m venv .venv
@@ -33,12 +34,15 @@ pip install -r requirements.txt
 ```
 
 ### 3) Run smoke tests
+
 **Smoke test A (ex1/ex2 stack: GridWorld + CartPole)**
+
 ```bash
 python -c "from envs.grid_world import CliffWalkingEnv; from envs.cartpole_wrapper import CartPoleWrapper; g=CliffWalkingEnv(); c=CartPoleWrapper(seed=0); s=c.reset(); ns,r,d,i=c.step(c.sample_action()); c.close(); print('OK ex1/ex2:', g.n_states, s.shape, type(r).__name__)"
 ```
 
 **Smoke test B (ex3/ex4 stack: MuJoCo + SO100)**
+
 ```bash
 python -c "from pathlib import Path; import numpy as np; from envs.so100_rl_env import SO100RLEnv; env=SO100RLEnv(xml_path=Path('assets/mujoco/so100_pos_ctrl.xml').resolve(), render_mode=None); obs,_=env.reset(seed=0); obs2,reward,term,trunc,info=env.step(np.zeros(env.action_dim, dtype=np.float32)); env.close(); print('OK ex3/ex4:', obs.shape, float(reward))"
 ```
@@ -65,6 +69,7 @@ The purpose of the video is to demonstrate your understanding of the implemented
 ### Grading
 
 The maximum number of points that can be achieved per exercise:
+
 - **Exercise 1: MDP**: 10 points
 - **Exercise 2: DQN**: 10 points
 - **Exercise 3: PPO**: 15 points
@@ -76,14 +81,12 @@ The maximum number of points that can be achieved per exercise:
 In this exercise, you will implement **policy iteration** and **value iteration** on a tabular MDP using the **Cliff Walking** environment.
 
 ### Cliff Walking Environment
+
 The Cliff Walking environment is a 2D gridworld where the agent starts at the bottom-left corner and must reach the goal at the bottom-right while avoiding the cliff. The environment is **stochastic**: when the agent selects an action (up, down, left, right), it is executed as intended with probability `1 - slip_chance` and with probability `slip_chance`, a different action is executed uniformly at random (i.e., the agent may "slip"). Moving beyond the grid boundary leaves the agent in the same state. Each step yields a reward of -1, falling into the cliff gives -100 and terminates the episode, and reaching the goal also ends the episode.
 
-<p align="center">
-  <img src="assets/imgs/CliffWalking.png" width="500"/>
-</p>
-<p align="center">
-  <em>Figure 1-1: Cliff Walking Environment (AI-generated)</em>
-</p>
+![](assets/imgs/CliffWalking.png)
+
+*Figure 1-1: Cliff Walking Environment (AI-generated)*
 
 ### Algorithms
 
@@ -91,24 +94,20 @@ In this exercise, you will implement two classical dynamic programming algorithm
 
 We provide the pseudocode for both algorithms below.
 
-<p align="center">
-  <img src="assets/imgs/policy_iteration.png" width="500"/>
-</p>
-<p align="center">
-  <em>Figure 1-2: Policy Iteration</em>
-</p>
+![](assets/imgs/policy_iteration.png)
 
-<p align="center">
-  <img src="assets/imgs/value_iteration.png" width="500"/>
-</p>
-<p align="center">
-  <em>Figure 1-3: Value Iteration</em>
-</p>
+*Figure 1-2: Policy Iteration*
+
+![](assets/imgs/value_iteration.png)
+
+*Figure 1-3: Value Iteration*
 
 Both methods should converge to the optimal policy.
 
 ## TODOs
+
 ### Code Implementation
+
 Fill in the TODOs in `exercises/ex1_mdp.py`:
 
 1. **Policy Iteration:** Implement **policy evaluation**, **policy improvement** and **policy iteration loop**.
@@ -130,10 +129,13 @@ Results will be saved in `logs/mdp/`
 You should see **state value** visualization and **optimal policy** visualization.
 
 ### Effects of Stochasticity
+
 In this environment, actions may not always be executed as intended due to slipping. To study its effect, run experiments with different values of `slip_chance` by setting the argument `--slip_chance`.
 
 ### Theoretical Questions
+
 1. What is the difference between policy iteration and value iteration in terms of their update procedures?
+
 A:
 Value iteration updates the state values directly. On every sweep, for each state, it replaces the value with the maximum over actions of the one-step backup: the immediate reward plus the discounted value of the next state. It does not keep a policy during these sweeps. Once the values stop changing, the greedy policy is read off from them once.
 
@@ -146,22 +148,22 @@ evaluating is taking into account the policy probability of taking the action an
 The improvement takes the new value function and estimates the best action that should be taken, and updates the policy accordingly.
 
 2. What happens if the discount factor `gamma` is close to 0 or 1?
+
 A: 
 If `gamma` will be equal to 0 it means the iterations will completely ignore the next states and will only take into account maximizing the current state and it's reward, the agent will be very short sighted and greedy.
 
 if `gamma` will be equal to 1 the rewards won't diminish along the path, meanining that every mistake (either the beginning or the end) will be count the same , it weighs a current cliff the same as a future cliff.
 
-
-3. How does increasing the slip probability (`slip_chance`) affect the optimal policy? 
+3. How does increasing the slip probability (`slip_chance`) affect the optimal policy?
    - Compare the cases `slip_chance = 0.0`, `0.01`, and `0.2`.
    - Why does the agent tend to behave more conservatively as stochasticity increases?
-   A: Because the closer it is to the cliff the higher the chance it can slip, the higher the slip_chance the futher away from the cliff 
+    A: Because the closer it is to the cliff the higher the chance it can slip, the higher the slip_chance the futher away from the cliff
 
 ### Deliverables
+
 1. **Code:** Your code with filled in TODOs in `exercises/ex1_mdp.py`.
 2. **Theoretical questions:** The video must include your answers to the theoretical questions.
 3. **Images:** Visualization of the state value function and optimal policy obtained by running `scripts/run_policy_iteration.py` and `scripts/run_value_iteration.py` with `slip_chance` set to `0`, `0.01`, and `0.2`.
-
 
 ## Exercise 2: Deep Q-Network (DQN) on CartPole
 
@@ -177,12 +179,9 @@ To address this, we use **function approximation** to estimate the Q-values. DQN
 
 The CartPole environment is a classic control problem where a pole is attached to a cart moving along a track. The goal is to keep the pole upright by applying forces to the cart.
 
-<p align="center">
-  <img src="assets/gifs/cartpole.gif" width="500"/>
-</p>
-<p align="center">
-  <em>Figure 2-1: CartPole Environment</em>
-</p>
+![](assets/gifs/cartpole.gif)
+
+*Figure 2-1: CartPole Environment*
 
 At each timestep, the agent receives a **4-dimensional continuous state** and selects a **discrete action**.
 
@@ -203,6 +202,7 @@ At each timestep, the agent receives a **4-dimensional continuous state** and se
 | 1      | Push cart to right |
 
 The agent receives a reward of **+1 at every timestep**. The episode ends when:
+
 - the pole falls beyond a threshold angle,
 - the cart moves too far from the center,
 - or the maximum episode length is reached.
@@ -215,16 +215,13 @@ Key components of DQN include:
 
 - **Q-learning update:** learning from Bellman equation  
 - **Experience Replay:** sampling random mini-batches to break correlation  
-- **Target Network:** stabilizing training by using a slowly updated network  
+- **Target Network:** stabilizing training by using a slowly updated network
 
 For more details, see the original paper: https://arxiv.org/abs/1312.5602. We provide the pseudocode below.
 
-<p align="center">
-  <img src="assets/imgs/DQN.png" width="500"/>
-</p>
-<p align="center">
-  <em>Figure 2-2: Deep Q-Network (DQN)</em>
-</p>
+![](assets/imgs/DQN.png)
+
+*Figure 2-2: Deep Q-Network (DQN)*
 
 ## TODOs
 
@@ -233,7 +230,7 @@ For more details, see the original paper: https://arxiv.org/abs/1312.5602. We pr
 Fill in the TODOs in `exercises/ex2_dqn.py` and `exercises/ex2_dqn_config.py`:
 
 1. **Implement DQN:** complete the core components of DQN, including storing transitions in the replay buffer, implementing the Q-network forward pass, selecting actions using an epsilon-greedy policy, and computing the TD target for training.
-2. **Hyperparameter Tuning:** tune key hyperparameters (`lr`, `epsilon`, `target_update`, `hidden_dim`) in `exercises/ex2_dqn_config.py` to improve performance. 
+2. **Hyperparameter Tuning:** tune key hyperparameters (`lr`, `epsilon`, `target_update`, `hidden_dim`) in `exercises/ex2_dqn_config.py` to improve performance.
 
 ### Training
 
@@ -274,23 +271,23 @@ python scripts/eval_dqn.py --record_video
 Note: The options `--play` and `--record_video` cannot be used at the same time, as they require different rendering modes.
 
 ### Theoretical Questions
+
 1. Why is experience replay important in DQN?
+
 important for iid samples, each transition is used many times, sample efficient
 
-
-
-
 2. What is the role of the target network in DQN? How does it improve stability?
+
 The Target network is essentially more stable since it is updated only after several steps and not immediately.
 the TD target is computed from this copied network, so the number you are regressing toward stays fixed for many gradient steps. If the same network both predicted q_values and built q_targets, every update would move the target you are chasing.
 
 3. What is Double DQN, and how does it reduce overestimation bias compared to standard DQN? (See: [Deep Reinforcement Learning with Double Q-learning](https://arxiv.org/abs/1509.06461))
 
-
 The double DQN fixes the overestimation bias due to jensen's inequality. 
 Double DQN selects the action with the online network, argmax of q_net(next_states), and then reads the value of that chosen action from the target network. The network that won the max is not the network that supplies the number in the target, so an action that looks best only because of noise is scored again by the other network.
 
 ### Deliverables
+
 1. **Code:** Your implementation with completed TODOs in `exercises/ex2_dqn.py` and `exercises/ex2_dqn_config.py`.
 2. **Results:** The training curve and the printed evaluation summary generated by running the provided scripts. Place all figures in a single PDF file.
 3. **Theoretical Questions:** The video must include your answers to the theoretical questions.
@@ -341,14 +338,7 @@ The SO100 arm has 6 revolute joints (position-controlled):
 - PPO paper: https://arxiv.org/abs/1707.06347
 - Generalized Advantage Estimation (used in PPO): https://arxiv.org/abs/1506.02438
 
-<!-- ### Implementation Pseudocode (This Homework)
 
-<p align="center">
-  <img src="assets/imgs/ppo_pseudocode.png" width="650"/>
-</p>
-<p align="center">
-  <em>Figure 3-1: PPO (Actor-Critic, this homework)</em>
-</p> -->
 
 ## TODOs
 
@@ -419,17 +409,17 @@ Min tracking error   : 0.003123
 Max tracking error   : 0.064921
 ```
 
-
 ### Theoretical Questions
+
 1. Why does PPO clip the probability ratio instead of directly constraining the KL divergence like TRPO? What goes wrong if you remove clipping entirely?
 2. PPO throws away all collected data after each update. Why can't you simply reuse old rollouts for more gradient steps?
 3. What does the GAE parameter \(\lambda\) control? What happens at the extremes \(\lambda = 0\) and \(\lambda = 1\)?
 
 ### Deliverables
+
 1. **Code:** Your implementation with completed TODOs in `exercises/ex3_ppo_student.py`.
 2. **Results:** All training curves from tensorboard and the printed evaluation summary generated by running the provided scripts. Place all figures in a single PDF file.
 3. **Theoretical Questions:** The video must include your answers to the theoretical questions.
-
 
 ## Exercise 4: Soft Actor-Critic (SAC) on SO100
 
@@ -440,21 +430,13 @@ As in Exercise 3, this revisits the SO100 MuJoCo environment from Homework 2.
 
 - SAC paper: https://arxiv.org/abs/1812.05905
 
-<!-- ### Implementation Pseudocode (This Homework)
 
-<p align="center">
-  <img src="assets/imgs/sac_pseudocode.png" width="700"/>
-</p>
-<p align="center">
-  <em>Figure 4-1: SAC (this homework)</em>
-</p> -->
 
 ### Adjustments vs. the SAC Paper
 
 Our implementation follows the core SAC algorithm (Haarnoja et al., 2018) but adds two features.
 
 1. **Automatic temperature tuning** is included by default.
-
 2. Our implementation uses **uniform random actions** for the first `start_steps = 1000` environment steps to populate the replay buffer with diverse initial data before learning begins.
 
 ## TODOs
@@ -505,14 +487,15 @@ python scripts/eval_sac.py --play
 Same as in ex3, evaluation summary is printed on terminal screen.
 
 ### Theoretical Questions
+
 1. SAC adds an entropy bonus to the reward. What are the benefits of this?
 2. SAC squashes actions through tanh. Why does this require a log-probability correction?
 3. The temperature \(\alpha\) is tuned automatically. What happens when the policy's entropy is above vs. below the target?
 4. How does SAC compare with PPO in terms of update-to-data (UTD) ratio? (UTD = gradient update steps / environment steps)
 5. Briefly discuss about the advantages and disadvantages of on-policy vs. off-policy algorithms.
 
-
 ### Deliverables
+
 1. **Code:** Your implementation with completed TODOs in `exercises/ex4_sac_student.py`.
 2. **Results:** All training curves from tensorboard and the printed evaluation summary generated by running the provided scripts. Place all figures in a single PDF file.
 3. **Theoretical Questions:** The video must include your answers to the theoretical questions.
@@ -542,6 +525,7 @@ Submit a single video file (`.mp4`) covering all exercises. If the file is too l
 - Before submitting check the video and audio.
 
 ### PDF Submission
+
 Submit a pdf files for exercises 2, 3, 4. For exercise 1, you are supposed to visualize all images in your video submission to answer theoretical questions, so pdf file is not necessary.
 
 
