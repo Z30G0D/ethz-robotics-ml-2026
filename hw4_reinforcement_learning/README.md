@@ -412,9 +412,16 @@ Max tracking error   : 0.064921
 ### Theoretical Questions
 
 1. Why does PPO clip the probability ratio instead of directly constraining the KL divergence like TRPO? What goes wrong if you remove clipping entirely?
-2. PPO throws away all collected data after each update. Why can't you simply reuse old rollouts for more gradient steps?
-3. What does the GAE parameter \(\lambda\) control? What happens at the extremes \(\lambda = 0\) and \(\lambda = 1\)?
+If you remove clipping entirely the probability ratio can get very big during optimization steps and due to that size the update policy can get optimized in a bad way on a single noisy batch that he can never recover from.
+Constraining the KL divergence like TRPO also requires significant amounts of computation.
+The clip ratio in PPO takes the pessimistic minimum to get improvement, not too small, not too big.
 
+
+2. PPO throws away all collected data after each update. Why can't you simply reuse old rollouts for more gradient steps?
+because this is an on-policy method, we don't have a replay buffer here and we can't use the old buffers since they were created using a policy that has since been updated.
+
+3. What does the GAE parameter \(\lambda\) control? What happens at the extremes \(\lambda = 0\) and \(\lambda = 1\)?
+λ controls how far the advantage looks into the future. At λ = 0 the advantage is only the one-step TD error, r + γV(s') - V(s), which has low variance and more bias if the critic is wrong. At λ = 1 it is the full discounted return minus V(s), which has lower bias and higher variance. Future terms are still discounted by γ; λ only decides how much of those future TD errors are included.
 ### Deliverables
 
 1. **Code:** Your implementation with completed TODOs in `exercises/ex3_ppo_student.py`.
