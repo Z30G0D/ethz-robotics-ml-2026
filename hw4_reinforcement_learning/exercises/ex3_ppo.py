@@ -7,6 +7,7 @@ import torch.optim as optim
 from itertools import chain
 from collections.abc import Generator
 
+from exercises.ex3_ppo_config import PPO_PARAMETERS
 from rl.networks import GaussianActor, ValueNet
 from rl.buffers import RolloutBatch
 
@@ -202,7 +203,8 @@ class PPOAgent:
         """
         # TODO: Implement PPO entropy loss.
         # Hint: PPO maximizes entropy
-        return ...
+
+        return -self.entropy_coeff * self.actor.entropy.mean()
 
     def mini_batch_generator(self, batch) -> Generator:
         """
@@ -270,13 +272,13 @@ class PPOAgent:
             # 6. sum them into the final loss
             # 7. zero grad, backward, gradient clipping, optimizer step
             kl = self.compute_kl_mean(old_mu_batch, old_std_batch, mu_batch, std_batch)
-            self.learning_rate = ...
+            self.learning_rate = PPO_PARAMETERS['learning_rate']
             for param_group in self.optimizer.param_groups:
                 param_group["lr"] = self.learning_rate
             surrogate_loss = self.compute_surrogate_loss(logp_batch, old_logp_batch, adv_batch)
             value_loss = self.compute_value_loss(val_batch, old_val_batch, ret_batch)
-            entropy_loss = ...
-            loss = ...
+            entropy_loss = self.compute_entropy_loss(entropy_batch)
+            loss = surrogate_loss + value_loss + entropy_loss
 
             self.optimizer.zero_grad()
             loss.backward()
