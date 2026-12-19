@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 import torch
+from torch.ao.quantization.utils import validate_qmin_qmax
 import torch.nn as nn
 import torch.optim as optim
 from itertools import chain
@@ -90,12 +91,12 @@ class PPOAgent:
             # 3. compute the action log probability
             # 4. read the current policy mean and std
             # 5. compute the state value from the critic
-            action = ...
-            action_clipped = ...
-            action_log_prob = ...
-            action_mu = ...
-            action_std = ...
-            value = ...
+            action = self.actor.act(obs)
+            action_clipped = torch.clamp(action, -1, 1)
+            action_log_prob = self.actor.get_actions_log_prob(action)
+            action_mu = self.actor.action_mean
+            action_std = self.actor.action_std
+            value = self.critic(obs)
 
         return action, action_clipped, value, action_log_prob, action_mu, action_std
 
@@ -130,8 +131,9 @@ class PPOAgent:
         # Then:
         # - sum over action dimensions
         # - average over the mini-batch
-        kl_per_dim = ...
-        kl_per_sample = ...
+        kl_per_dim = torch.log(std_batch/old_std_batch) + (torch.pow(old_std_batch, 2) + torch.pow((old_mu_batch - mu_batch), 2)) / (2 * torch.pow(std_batch, 2)) - 0.5
+
+        kl_per_sample = kl_per_dim.sum(1)
     
         return kl_per_sample.mean()
         
@@ -166,9 +168,9 @@ class PPOAgent:
         # 2. clipped_ratio = clamp(ratio, 1 - clip_ratio, 1 + clip_ratio)
         # 3. objective = min(ratio * adv, clipped_ratio * adv)
         # 4. PPO minimizes loss, so use the negative mean objective
-        ratio = ...
-        clipped_ratio = ...
-        surrogate_loss = ...
+        ratio = torch.exp(logp_batch - old_logp_batch)
+        clipped_ratio = torch.clamp(ratio, 1 - self.clip_ratio, 1 + self.clip_ratio)
+        surrogate_loss = -torch.mean(torch.min(ratio * adv_batch, clipped_ratio * adv_batch))
         
         return self.surrogate_loss_coeff * surrogate_loss
 
@@ -185,10 +187,12 @@ class PPOAgent:
         # 3. Compute clipped loss
         # 4. Take max of clipped and unclipped loss
         # 5. Take mean and scale by value_loss_coeff
-        value_loss_unclipped = ...
-        value_clipped = ...
-        value_loss_clipped = ...
-        value_loss = ...
+        value_loss_unclipped = torch.pow((val_batch - ret_batch), 2)
+        value_clipped = old_val_batch + torch.clamp(
+            val_batch - old_val_batch, -self.clip_ratio, self.clip_ratio
+        )
+        value_loss_clipped = torch.pow(value_clipped - ret_batch, 2)
+        value_loss = torch.max(value_loss_clipped, value_loss_unclipped).mean()
         
         return self.value_loss_coeff * value_loss
 
@@ -265,12 +269,12 @@ class PPOAgent:
             # 5. compute entropy loss
             # 6. sum them into the final loss
             # 7. zero grad, backward, gradient clipping, optimizer step
-            kl = ...
+            kl = self.compute_kl_mean(old_mu_batch, old_std_batch, mu_batch, std_batch)
             self.learning_rate = ...
             for param_group in self.optimizer.param_groups:
                 param_group["lr"] = self.learning_rate
-            surrogate_loss = ...
-            value_loss = ...
+            surrogate_loss = self.compute_surrogate_loss(logp_batch, old_logp_batch, adv_batch)
+            value_loss = self.compute_value_loss(val_batch, old_val_batch, ret_batch)
             entropy_loss = ...
             loss = ...
 
