@@ -90,6 +90,30 @@
             "justMyCode": true
         },
         {
+            "name": "Debug hw4 train SAC",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/hw4_reinforcement_learning/scripts/train_sac.py",
+            "python": "${workspaceFolder}/hw4_reinforcement_learning/.venv/bin/python",
+            "cwd": "${workspaceFolder}/hw4_reinforcement_learning",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "Debug hw4 eval SAC",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/hw4_reinforcement_learning/scripts/eval_sac.py",
+            "python": "${workspaceFolder}/hw4_reinforcement_learning/.venv/bin/python",
+            "cwd": "${workspaceFolder}/hw4_reinforcement_learning",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "args": [
+                "--num_eval_episodes",
+                "3"
+            ]
+        },
+        {
             "name": "Debug hw4 PPO",
             "type": "debugpy",
             "request": "launch",
